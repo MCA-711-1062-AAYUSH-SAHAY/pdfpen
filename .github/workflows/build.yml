@@ -28,7 +28,15 @@ jobs:
             libssl-dev autopoint gettext patch lbzip2
 
       - name: Install Buildozer
-        run: pip install buildozer setuptools cython
+        run: pip install buildozer==1.6.0 setuptools cython
+
+      # Buildozer picks the highest build-tools version, even a release
+      # candidate that cannot be installed. Make it ignore those.
+      - name: Use stable Android build-tools only
+        run: |
+          FILE=$(python -c "import buildozer.targets.android as a; print(a.__file__)")
+          sed -i 's/build_tools_versions\.append(parse(version))/if "rc" not in version: &/' "$FILE"
+          grep -n 'if "rc" not in version' "$FILE"
 
       # reuse the downloaded Android SDK/NDK on later builds
       - uses: actions/cache@v6
