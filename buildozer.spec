@@ -17,7 +17,7 @@ android.api = 36
 android.minapi = 29
 android.ndk = 28c
 # build both so it installs whether the phone's Android is 64-bit or 32-bit
-android.archs = arm64-v8a, armeabi-v7a
+android.archs = armeabi-v7a
 android.accept_sdk_license = True
 
 p4a.branch = v2026.05.09
