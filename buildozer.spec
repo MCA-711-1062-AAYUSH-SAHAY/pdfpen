@@ -10,13 +10,13 @@ version = 1.0
 # pypdfium2 is NOT listed: on the phone Android's own PdfRenderer is used.
 requirements = python3,kivy,pyjnius,android,pypdf
 
-orientation = portrait
+orientation = portrait, landscape, landscape-reverse
 fullscreen = 0
 
 android.api = 36
 android.minapi = 29
 android.ndk = 28c
-# build both so it installs whether the phone's Android is 64-bit or 32-bit
+# one 32-bit build: it also runs on 64-bit phones such as the Redmi 12C
 android.archs = armeabi-v7a
 android.accept_sdk_license = True
 
