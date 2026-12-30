@@ -65,6 +65,7 @@ class AndroidBackend:
         self.Config = autoclass("android.graphics.Bitmap$Config")
         self.Format = autoclass("android.graphics.Bitmap$CompressFormat")
         self.Matrix = autoclass("android.graphics.Matrix")
+        self.Canvas = autoclass("android.graphics.Canvas")
         self._renderer = None
         self._cache = cache_dir
         self._serial = 0
@@ -85,7 +86,9 @@ class AndroidBackend:
 
     def render(self, index, scale, x, y, w, h):
         bitmap = self.Bitmap.createBitmap(w, h, self.Config.ARGB_8888)
-        bitmap.eraseColor(-1)  # white
+        # White background. Not bitmap.eraseColor(-1): that is overloaded, and
+        # pyjnius can pick the 64-bit colour version, which rejects -1.
+        self.Canvas(bitmap).drawARGB(255, 255, 255, 255)
         matrix = self.Matrix()
         matrix.setScale(scale, scale)
         matrix.postTranslate(-x, -y)
