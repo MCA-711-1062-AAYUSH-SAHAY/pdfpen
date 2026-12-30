@@ -114,6 +114,9 @@ class PageView(StencilView):
         self.generation = 0
         self._sharpen = Clock.create_trigger(self.request_detail, 0.25)
         self.bind(size=lambda *a: self.reset_view(), pos=lambda *a: self.reset_view())
+        # after rotating the phone, draw the page again at the new width
+        self._rerender = Clock.create_trigger(self.check_resolution, 0.3)
+        self.bind(width=lambda *a: self._rerender())
 
     # ---- geometry --------------------------------------------------------
     @property
@@ -163,6 +166,15 @@ class PageView(StencilView):
         self.page_size, self.base = size, texture
         self.generation += 1
         self.reset_view()
+        self._rerender()
+
+    def check_resolution(self, *_):
+        if not self.page_size or self.touches:
+            return
+        w, h = self.page_size
+        wanted = int(w * min(max(self.width, 320) * 1.5 / w, MAX_SIDE / max(w, h)))
+        if abs(wanted - self.base.width) > 0.2 * self.base.width:
+            self.app.go_to(self.app.index)
 
     def request_detail(self, *_):
         if not self.page_size or self.touches:
@@ -396,7 +408,6 @@ class PdfPenApp(App):
             bar.add_widget(button)
         bar.add_widget(ToolButton(self.undo, text="Undo"))
         bar.add_widget(ToolButton(self.export_dialog, text="Export"))
-        root.add_widget(bar)
 
         nav = BoxLayout(size_hint_y=None, height=dp(42), spacing=dp(2),
                         padding=(0, dp(2), 0, dp(2)))
@@ -413,7 +424,22 @@ class PdfPenApp(App):
         nav.add_widget(ToolButton(self.jump, text="Go"))
         nav.add_widget(ToolButton(lambda: self.go_to(self.index + 1), text=">",
                                   font_size=sp(20)))
-        root.add_widget(nav)
+
+        # portrait: two rows. Landscape: one row, to leave room for the page.
+        header = BoxLayout(size_hint_y=None, spacing=dp(2))
+        header.add_widget(bar)
+        header.add_widget(nav)
+        root.add_widget(header)
+
+        def arrange(*_):
+            wide = Window.width > Window.height
+            header.orientation = "horizontal" if wide else "vertical"
+            header.height = dp(48) if wide else dp(90)
+            bar.size_hint_x, nav.size_hint_x = (0.62, 0.38) if wide else (1, 1)
+            nav.height = dp(48) if wide else dp(42)
+
+        Window.bind(size=arrange)
+        arrange()
 
         self.view = PageView(self)
         root.add_widget(self.view)
